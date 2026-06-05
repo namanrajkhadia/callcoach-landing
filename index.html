@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your private meeting debrief, sent 60 seconds after the call ends.</title>
+<style>
+  :root {
+    --ink: #14110f;
+    --paper: #f7f3ec;
+    --accent: #e8472b;
+    --muted: #6b6359;
+    --line: #d9d2c5;
+    --good: #1f7a3a;
+    --bad: #b03a2e;
+    --soft: #ffe9b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); color: var(--ink); font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+  .sans { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; }
+  a { color: inherit; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; font-size: 14px; }
+  nav .logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+  }
+  nav .logo b { color: var(--ink); }
+  nav .right a { text-decoration: none; margin-left: 18px; color: var(--muted); }
+  nav .right a:hover { color: var(--ink); }
+
+  header { padding: 56px 0 40px; }
+  .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 56px;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+    margin-bottom: 22px;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .lede { font-size: 21px; line-height: 1.45; color: var(--ink); max-width: 640px; margin-bottom: 28px; }
+  .lede b { background: var(--soft); padding: 0 4px; }
+
+  .cta-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .btn {
+    background: var(--ink); color: var(--paper); border: none;
+    padding: 14px 22px; font-size: 16px; font-weight: 600;
+    border-radius: 4px; cursor: pointer; text-decoration: none;
+    display: inline-block; font-family: inherit;
+  }
+  .btn:hover { background: var(--accent); }
+  .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); padding: 13px 22px; }
+  .price-line { font-size: 14px; color: var(--muted); margin-top: 14px; }
+  .price-line b { color: var(--ink); }
+
+  /* Mode pills under the hero */
+  .modes-strip {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 32px; padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .modes-strip .label {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); padding: 8px 0; margin-right: 6px;
+  }
+  .pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 6px 12px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+  .pill:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .pill.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* The artifact — the real scorecard */
+  .artifact {
+    margin: 36px 0 0; border: 1px solid var(--line);
+    background: white; border-radius: 6px; overflow: hidden;
+    box-shadow: 0 14px 40px -20px rgba(20,17,15,0.25);
+  }
+  .artifact-head {
+    background: var(--ink); color: var(--paper); padding: 14px 20px;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .artifact-head .left { opacity: 0.8; }
+  .artifact-head .mode-tag {
+    font-size: 11px; padding: 3px 8px; background: var(--accent);
+    color: white; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .artifact-body { padding: 26px 28px; }
+
+  .score-row {
+    display: flex; align-items: baseline; gap: 18px;
+    padding-bottom: 18px; border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+  .big-score {
+    font-size: 64px; font-weight: 700; line-height: 1;
+    letter-spacing: -0.03em; color: var(--bad);
+    font-family: 'Iowan Old Style', Georgia, serif;
+  }
+  .big-score small { font-size: 28px; color: var(--muted); }
+  .score-meta { color: var(--muted); font-size: 14px; }
+  .score-meta b { color: var(--ink); }
+
+  .findings { display: grid; gap: 14px; }
+  .finding {
+    display: grid; grid-template-columns: 90px 1fr; gap: 14px;
+    align-items: start; font-size: 15px;
+  }
+  .finding .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; text-transform: uppercase;
+    color: var(--muted); padding-top: 4px;
+  }
+  .finding .body { line-height: 1.5; }
+  .finding .body b { background: var(--soft); padding: 0 3px; }
+  .finding .body i { color: var(--muted); font-style: italic; display: block; margin-top: 4px; font-size: 13px; }
+
+  /* Generic sections */
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 16px; }
+  h3 { font-size: 18px; margin-bottom: 8px; }
+  p { font-size: 17px; color: var(--ink); margin-bottom: 14px; }
+  .sub { color: var(--muted); font-size: 16px; margin-top: -4px; margin-bottom: 24px; }
+
+  .confession {
+    font-size: 22px; line-height: 1.4;
+    padding: 20px 24px;
+    border-left: 3px solid var(--accent);
+    background: rgba(232,71,43,0.06);
+    margin: 24px 0; font-style: italic;
+  }
+
+  .row-2 {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 28px 32px; margin-top: 24px;
+  }
+  @media (max-width: 600px) {
+    .row-2 { grid-template-columns: 1fr; }
+    h1 { font-size: 38px; }
+    .big-score { font-size: 48px; }
+  }
+
+  .vs-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 15px; }
+  .vs-table th, .vs-table td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+  .vs-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted); font-weight: 500;
+  }
+  .vs-table .yes { color: var(--good); font-weight: 600; }
+  .vs-table .no { color: var(--bad); }
+  .vs-table .meh { color: var(--muted); }
+
+  .pricing { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 24px; }
+  @media (max-width: 600px) { .pricing { grid-template-columns: 1fr; } }
+  .plan { border: 1px solid var(--line); padding: 24px; background: white; border-radius: 4px; }
+  .plan.featured { border-color: var(--ink); border-width: 2px; }
+  .plan h4 {
+    font-size: 14px; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted); margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .plan .price { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; }
+  .plan .price small { font-size: 14px; font-weight: 400; color: var(--muted); }
+  .plan ul { list-style: none; margin-top: 14px; font-size: 14px; }
+  .plan ul li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .plan ul li:last-child { border-bottom: none; }
+  .plan ul li::before { content: "→ "; color: var(--accent); }
+
+  .guarantee {
+    background: var(--ink); color: var(--paper);
+    padding: 32px; border-radius: 6px; margin-top: 24px;
+  }
+  .guarantee h3 { font-size: 22px; margin-bottom: 8px; color: var(--paper); }
+  .guarantee p { color: rgba(247,243,236,0.85); }
+
+  .faq dt { font-weight: 600; margin-top: 18px; font-size: 17px; }
+  .faq dd { color: var(--muted); margin-top: 6px; font-size: 15px; }
+
+  footer {
+    padding: 32px 0 56px; border-top: 1px solid var(--line);
+    margin-top: 32px; font-size: 13px; color: var(--muted);
+    display: flex; justify-content: space-between;
+  }
+  footer a { color: var(--muted); text-decoration: none; margin-left: 14px; }
+  footer a:hover { color: var(--ink); }
+
+  .indie-tag {
+    display: inline-block; font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; padding: 4px 8px;
+    background: var(--ink); color: var(--paper);
+    border-radius: 3px; margin-left: 10px; vertical-align: middle;
+  }
+
+  .persona-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; margin-top: 18px;
+  }
+  .persona-card {
+    border: 1px solid var(--line); border-radius: 6px;
+    padding: 14px 16px; background: white;
+    font-size: 14px;
+  }
+  .persona-card b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .persona-card .quote { color: var(--muted); font-style: italic; font-size: 13px; }
+
+  .build-status {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    background: white; border: 1px solid var(--line);
+    padding: 6px 12px; border-radius: 16px; color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .build-status .dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav>
+    <div class="logo mono">no name yet · <b>working title</b></div>
+    <div class="right sans">
+      <a href="#how">how</a>
+      <a href="#modes">modes</a>
+      <a href="#vs">vs others</a>
+      <a href="#price">price</a>
+    </div>
+  </nav>
+
+  <header>
+    <div class="build-status mono">
+      <span class="dot"></span> currently building · waitlist open
+    </div>
+    <div class="kicker">A meeting debrief tool · made by one person</div>
+    <h1>Your private meeting debrief,<br><em>60 seconds after the call ends.</em></h1>
+    <p class="lede">
+      A bot quietly joins your work calls. The moment they end, you get a <b>private brief in your inbox</b> —
+      clean notes, a brutal performance scorecard, and (if you ask) what Naval or Hormozi would have said about the meeting. <b>$9/month. No team plan. No demo call.</b>
+    </p>
+
+    <div class="cta-row sans">
+      <a class="btn" href="#price">Join the waitlist →</a>
+      <a class="btn btn-ghost" href="#sample">See a real debrief</a>
+    </div>
+    <div class="price-line sans">
+      Free for your first <b>3 calls</b> · No card. No "book a demo." No SOC 2 cosplay.
+    </div>
+
+    <!-- Mode pills — visible from the fold -->
+    <div class="modes-strip sans">
+      <span class="label mono">switch the lens:</span>
+      <button class="pill active" data-mode="brief">Brief</button>
+      <button class="pill" data-mode="judge">Judge</button>
+      <button class="pill" data-mode="roast">Roast</button>
+      <button class="pill" data-mode="naval">Naval</button>
+      <button class="pill" data-mode="hormozi">Hormozi</button>
+    </div>
+
+    <!-- The artifact, with multiple modes shown by switching pills -->
+    <div class="artifact" id="sample">
+      <div class="artifact-head">
+        <span class="left">debrief · partner sync · 47 min · 8 participants</span>
+        <span class="mode-tag" id="mode-tag">Brief</span>
+      </div>
+
+      <div class="artifact-body" id="mode-brief">
+        <div class="score-row">
+          <div class="big-score" style="color: var(--ink);">8</div>
+          <div class="score-meta">
+            decisions captured · <b>3 action items</b> · 2 unresolved threads
+          </div>
+        </div>
+        <div class="findings">
+          <div class="finding">
+            <div class="label">decision</div>
+            <div class="body">Ship the new pricing page <b>before launch week</b> (June 12). Sara owns the copy, Tom owns the layout.</div>
+          </div>
+          <div class="finding">
+            <div class="label">action</div>
+            <div class="body">You committed to <b>send the API spec by Wednesday</b>. Calendar reminder added — check your task list at the bottom.</div>
+          </div>
+          <div class="finding">
+            <div class="label">parking</div>
+            <div class="body">Question about whether to publish the funding number was <b>parked for the next exec sync</b>. You raised it twice; nobody answered.</div>
+          </div>
+          <div class="finding">
+            <div class="label">topic shift</div>
+            <div class="body">23 minutes spent on hiring, 14 on roadmap, 10 on product. <b>Original agenda was roadmap-first.</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="artifact-body" id="mode-judge" style="display: none;">
+        <div class="score-row">
+          <div class="big-score" style="color: var(--bad);">61<small>/100</small></div>
+          <div class="score-meta">
+            Your weakest call this week.<br>
+            <b>Worse than 78%</b> of your last 12 calls.
+          </div>
+        </div>
+        <div class="findings">
+          <div class="finding">
+            <div class="label">filler</div>
+            <div class="body">
+              You said <b>"like" 41 times</b> in 47 minutes. Up from 18 last call. Cluster: minutes 12–18, when Sara asked about scaling.
+              <i>You weren't sure of your answer. Re-rehearse the read-replica section.</i>
+            </div>
+          </div>
+          <div class="finding">
+            <div class="label">pace</div>
+            <div class="body">
+              <b>198 wpm during your opening.</b> Comfortable conversation is 140–160. You're rushing the part you've practiced most — common when nervous.
+              <i>Three slow breaths before answering would drop you to ~165.</i>
+            </div>
+          </div>
+          <div class="finding">
+            <div class="label">share</div>
+            <div class="body">
+              You held <b>62% of the airtime</b> in a 4-person call. Your average is 38%. You took up Tom and Sara's space twice.
+              <i>Try one open question every 5 minutes.</i>
+            </div>
+          </div>
+          <div class="finding">
+            <div class="label">stall</div>
+            <div class="body">
+              <b>14-second silence at minute 31</b>, after "How would you handle a hot partition?"
+              <i>You answered eventually. They let it slide. In a high-stakes call, they wouldn't have.</i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="artifact-body" id="mode-roast" style="display: none;">
+        <div class="score-row">
+          <div class="big-score" style="color: var(--bad);">61<small>/100</small></div>
+          <div class="score-meta">
+            <b>"That was a 47-minute monologue with 8 hostages."</b>
+          </div>
+        </div>
+        <div class="findings">
+          <div class="finding">
+            <div class="label">filler</div>
+            <div class="body">
+              You said "like" <b>41 times.</b> That's almost once every 60 seconds. The English language has thousands of words. You picked one.
+              <i>Try opening a thesaurus. Or a window.</i>
+            </div>
+          </div>
+          <div class="finding">
+            <div class="label">share</div>
+            <div class="body">
+              You took <b>62% of the airtime</b> on a 4-person call.
+              <i>The other three were technically participants. Spiritually, they were furniture.</i>
+            </div>
+          </div>
+          <div class="finding">
+            <div class="label">stall</div>
+            <div class="body">
+              You went silent for <b>14 seconds</b> after a basic question.
+              <i>For context, you can boil an egg in 6 minutes. Or, apparently, answer one question.</i>
+            </div>
+          </div>
+          <div class="finding">
+            <div class="label">verdict</div>
+            <div class="body">
+              You'll do better next time. The bar is on the floor. <b>Keep going.</b>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="artifact-body" id="mode-naval" style="display: none;">
+        <div class="findings">
+          <div class="finding">
+            <div class="label">naval</div>
+            <div class="body" style="font-size: 17px; line-height: 1.6;">
+              "You're the highest-paid person in that room and you spent <b>23 minutes on hiring</b>. The 23 minutes you spent on hiring is 23 minutes you didn't spend on what only you can do. Specific knowledge, accountability, leverage. Hiring is leverage <em>after</em> you have something worth scaling. Did you have something worth scaling at minute 23?"
+              <i>Mode: Naval Ravikant · Tone: koans + leverage</i>
+            </div>
+          </div>
+          <div class="finding">
+            <div class="label">naval</div>
+            <div class="body" style="font-size: 17px; line-height: 1.6;">
+              "You parked the funding-disclosure question twice. <b>Parking a hard question is the same as making the wrong call</b> on it — except now you've also lost the meeting's energy. Decisions compound. So does avoidance."
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="artifact-body" id="mode-hormozi" style="display: none;">
+        <div class="findings">
+          <div class="finding">
+            <div class="label">hormozi</div>
+            <div class="body" style="font-size: 17px; line-height: 1.6;">
+              "47 minutes. 4 people. 188 person-minutes. <b>You closed 3 actions.</b> That's 62 person-minutes per action. If you priced your team's time at $200/hr, this meeting cost $625. Your actions are worth $625? Maybe. Maybe not. <b>Your job is to make the math obviously yes.</b>"
+              <i>Mode: Alex Hormozi · Tone: ROI math + tough love</i>
+            </div>
+          </div>
+          <div class="finding">
+            <div class="label">hormozi</div>
+            <div class="body" style="font-size: 17px; line-height: 1.6;">
+              "You held 62% of the talk time. Here's the trade — <b>every minute you talk is a minute they don't think.</b> If you want them to act, get out of their head. Ask. Wait. Actually wait. If silence makes you uncomfortable, you're not running the meeting — your discomfort is."
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p style="text-align: center; color: var(--muted); margin-top: 16px; font-size: 14px;">
+      ↑ Same call, five lenses. Pick the one you need on a given day.
+    </p>
+  </header>
+
+  <!-- WHO IT'S FOR -->
+  <section>
+    <div class="kicker">Who this is for</div>
+    <h2>One specific person.</h2>
+    <div class="confession">
+      "I had four big calls this week. I don't know which ones I handled well. My boss says 'good job' on all of them."
+    </div>
+    <p>
+      You're a founder, a senior IC, a freelancer, a candidate, a coach. You're on calls all day. Notes tools tell you what you said. <b>This tells you whether what you said worked.</b>
+    </p>
+    <p style="color: var(--muted); font-size: 15px;">
+      Not for: enterprise sales orgs (use Gong), team meetings where the manager wants the data (use Read.ai), people who want a corporate growth-opportunity report (use Yoodli).
+    </p>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="kicker">How it works</div>
+    <h2>Connect once. Then forget about it.</h2>
+    <div class="row-2">
+      <div>
+        <h3>1 · Connect Google Calendar</h3>
+        <p style="font-size: 16px;">5 seconds. OAuth. The bot watches for events with a Zoom, Meet, or Teams link.</p>
+      </div>
+      <div>
+        <h3>2 · Bot joins as a participant</h3>
+        <p style="font-size: 16px;">Yes — it shows up in the participant list. So does Otter, Fireflies, and tl;dv. People are used to it. Set the bot's display name to whatever you want.</p>
+      </div>
+      <div>
+        <h3>3 · Brief in your inbox in ~60 seconds</h3>
+        <p style="font-size: 16px;">Specific, brutal, useful. Not a corporate "here are your growth opportunities."</p>
+      </div>
+      <div>
+        <h3>4 · Switch the lens</h3>
+        <p style="font-size: 16px;">Same call, multiple modes. Notes for the project. Judge for the prep. Roast to share. Naval/Hormozi when you need a sharper voice.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODES -->
+  <section id="modes">
+    <div class="kicker">Modes</div>
+    <h2>The same call, told five ways.</h2>
+    <p class="sub">Pick the lens that matches the moment. None of them are extra cost.</p>
+    <div class="persona-grid sans">
+      <div class="persona-card">
+        <b>Brief</b>
+        Decisions, action items, parking lot, topic shifts. The minutes you actually need.
+      </div>
+      <div class="persona-card">
+        <b>Judge</b>
+        Filler words. Pace. Talk-time share. Stalls. Posture. The honest scorecard.
+      </div>
+      <div class="persona-card">
+        <b>Roast</b>
+        Same scorecard, sharper tongue. Optimized to be screenshot-able.
+        <div class="quote">"The other three were technically participants. Spiritually, they were furniture."</div>
+      </div>
+      <div class="persona-card">
+        <b>Naval</b>
+        What would Naval say about this call? Leverage, specific knowledge, koans.
+      </div>
+      <div class="persona-card">
+        <b>Hormozi</b>
+        ROI math. Tough love. Did this meeting earn its cost?
+      </div>
+      <div class="persona-card">
+        <b>Custom personas</b>
+        On the lifetime tier: paste a persona ("act like my old startup mentor"), get debriefs in that voice.
+      </div>
+    </div>
+  </section>
+
+  <!-- VS COMPETITORS -->
+  <section id="vs">
+    <div class="kicker">Why not the bigger names</div>
+    <h2>The funded ones aren't built for you.</h2>
+    <table class="vs-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>This tool</th>
+          <th>Yoodli</th>
+          <th>Read.ai</th>
+          <th>Otter / Fireflies</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Joins your real calls</td><td class="yes">Yes</td><td class="no">No (rehearsal only)</td><td class="meh">Yes, for notes</td><td class="meh">Yes, notes-only</td></tr>
+        <tr><td>Built for the individual</td><td class="yes">Yes</td><td class="no">Sales orgs</td><td class="no">Generic teams</td><td class="meh">Mixed</td></tr>
+        <tr><td>Performance scorecard, not just notes</td><td class="yes">Yes</td><td class="meh">Roleplay only</td><td class="no">Notes only</td><td class="no">Notes only</td></tr>
+        <tr><td>Persona modes (Naval, Hormozi, custom)</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Price visible on homepage</td><td class="yes">$9/mo</td><td class="no">Hidden</td><td class="no">Hidden</td><td class="no">Hidden</td></tr>
+        <tr><td>Lifetime plan</td><td class="yes">$99 (first 100)</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Funding</td><td class="meh">$0</td><td class="meh">$53M</td><td class="meh">$300M val</td><td class="meh">VC-backed</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size: 15px; color: var(--muted); margin-top: 18px;">
+      The funded competitors can't price at $9 — it breaks their sales motion. They can't ship Roast mode either — too on-brand-risky. That's the only reason this tool can exist.
+    </p>
+  </section>
+
+  <!-- PRICING -->
+  <section id="price">
+    <div class="kicker">Pricing</div>
+    <h2>Honest. On the homepage. No "contact us."</h2>
+    <div class="pricing sans">
+      <div class="plan">
+        <h4>Free</h4>
+        <div class="price">$0</div>
+        <ul>
+          <li>3 calls / month</li>
+          <li>Brief + Judge mode</li>
+          <li>No card needed</li>
+          <li>Forever</li>
+        </ul>
+      </div>
+      <div class="plan featured">
+        <h4>Solo</h4>
+        <div class="price">$9<small>/mo</small></div>
+        <ul>
+          <li>15 calls / month</li>
+          <li>All modes (Roast, Naval, Hormozi)</li>
+          <li>Trend dashboards</li>
+          <li>Cancel anytime</li>
+        </ul>
+      </div>
+      <div class="plan">
+        <h4>Lifetime <span class="indie-tag">first 100</span></h4>
+        <div class="price">$99<small> once</small></div>
+        <ul>
+          <li>Everything in Solo</li>
+          <li>Custom personas</li>
+          <li>Forever, including v2</li>
+          <li>You name a feature</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="guarantee sans">
+      <h3>If you don't get smarter, you don't pay.</h3>
+      <p>Run 10 calls through it. If your scorecard isn't measurably better by the tenth, email me — I refund every cent. Including the lifetime plan. I'm one person. There's no policy committee.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section>
+    <div class="kicker">Things people ask</div>
+    <h2>FAQ</h2>
+    <dl class="faq">
+      <dt>Will the other people on the call see the bot?</dt>
+      <dd>Yes. It shows up as a participant — same as Otter, Fireflies, tl;dv, Read.ai. Most people won't comment. Set the bot's display name to whatever you like ("[Your Name]'s Notes," for example).</dd>
+
+      <dt>What about confidential or HR calls?</dt>
+      <dd>Don't use it. Pick which calendar events the bot joins; turn it off for sensitive ones. Default is opt-in per meeting if you want.</dd>
+
+      <dt>Can I run this on a real interview I'm in?</dt>
+      <dd>Most companies disallow third-party bots in real interview loops. Use it for <b>practice and prep calls</b>, not the real thing. Honest answer.</dd>
+
+      <dt>Why does the brand have no name yet?</dt>
+      <dd>Because every name I tried was either taken by another SaaS in the space or parked at five figures. Building first, naming later. The product is the point; the logo will catch up.</dd>
+
+      <dt>Is it actually one person?</dt>
+      <dd>Yes. No team. No investors. No demo call.</dd>
+
+      <dt>What about my privacy?</dt>
+      <dd>Recordings are deleted 30 days after analysis. Briefs stay (no audio attached). Nothing is shared, sold, or used to train models. If you want zero retention, set it in your dashboard.</dd>
+
+      <dt>Will it work with the Zoom desktop app?</dt>
+      <dd>Yes. Bot joins via meeting URL — Zoom desktop, Zoom web, Google Meet, Microsoft Teams all work.</dd>
+    </dl>
+  </section>
+
+  <footer class="sans">
+    <span>© 2026 · Made by one person · <span class="mono">no name yet</span></span>
+    <span>
+      <a href="#">Twitter</a>
+      <a href="#">Email</a>
+    </span>
+  </footer>
+
+</div>
+
+<script>
+  // Mode toggle
+  const pills = document.querySelectorAll('.pill');
+  const modeBodies = ['brief', 'judge', 'roast', 'naval', 'hormozi'];
+  const modeLabels = { brief: 'Brief', judge: 'Judge', roast: 'Roast', naval: 'Naval', hormozi: 'Hormozi' };
+  const tag = document.getElementById('mode-tag');
+
+  pills.forEach(p => {
+    p.addEventListener('click', () => {
+      const mode = p.dataset.mode;
+      pills.forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      modeBodies.forEach(m => {
+        document.getElementById('mode-' + m).style.display = (m === mode) ? 'block' : 'none';
+      });
+      tag.textContent = modeLabels[mode];
+      tag.style.background = mode === 'roast' ? '#b03a2e' : 'var(--accent)';
+    });
+  });
+</script>
+</body>
+</html>
